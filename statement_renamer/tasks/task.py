@@ -51,7 +51,8 @@ class Task(object):
         self.logger = logger
 
         self.actions = []
-        self.hashes = []
+        # Map each hash to the expected filename and the action keeping a copy.
+        self._keepers = {}
         self.action_totals = {}
 
 
@@ -62,10 +63,14 @@ class Task(object):
 
     def __perform_actions__(self):
         for action in self.actions:
+            if self.config.verbose:
+                print('Action: {}'.format(action))
             self.logger.debug(action)
             self.act_on_file(action)
 
     def execute(self):
+        self.actions.clear()
+        self._keepers.clear()
         self.__reset_action_totals__()
 
         if os.path.isfile(self.config.location):
@@ -123,18 +128,22 @@ class Task(object):
               it to the actions list
         """
 
-        # TODO: perform this every time? Or only when we find a duplicate target filename?
+        # A link is not an independent copy of the statement it points to.
+        if not (self.config.hash_only or self.config.extract_only) and os.path.islink(filepath):
+            self.actions.append(Action.create_ignore_action(
+                filepath, reason='Symbolic link'))
+            return
+
         file_hash = Md5Reader().parse(filepath)
         if self.config.hash_only:
             print('{} - {}'.format(file_hash, filepath))
             return
 
-        if file_hash in self.hashes:
-            self.actions.append(Action.create_delete_action(
-                filepath, reason='Duplicate hash: {}'.format(file_hash)))
+        if file_hash in self._keepers:
+            self.actions.append(self._duplicate_action(filepath, file_hash))
             return
 
-            # TODO: can PdfReader accept/process the same streamed data as Md5Reader?
+        # TODO: can PdfReader accept/process the same streamed data as Md5Reader?
         contents = self.reader.parse(filepath)
 
         if self.config.extract_only:
@@ -149,23 +158,18 @@ class Task(object):
         data.set_hash(file_hash)
 
         new_name = extractor.rename(data)
-        old_name = filepath.split('/')[-1]
-        new_path = filepath[0:filepath.rfind('/') + 1] + new_name
-
-        self.hashes.append(file_hash)
+        old_name = os.path.basename(filepath)
+        new_path = os.path.join(os.path.dirname(filepath), new_name)
 
         if old_name == new_name:
             action = Action.create_ignore_action(
                 filepath, reason='Already named correctly')
+        elif os.path.islink(new_path):
+            action = Action.create_ignore_action(
+                filepath, reason='Target is a symbolic link')
         elif os.path.isfile(new_path):
-
-            # TODO: this isn't good enough to avoid an overwrite, as there is no
-            #       coordination between files.
-            #       How about storing the data objects in a hash of target paths?
-            #       Or, key's c
-
             existing_hash = Md5Reader().parse(new_path)
-            if existing_hash == data.get_hash():
+            if existing_hash == data.get_hash() and not os.path.samefile(filepath, new_path):
                 reason = ('{} matches existing hash ({}) - shared by [{}].'.
                           format(data.get_source(), existing_hash, new_path))
                 action = Action.create_delete_action(data.get_source(), reason=reason)
@@ -179,10 +183,28 @@ class Task(object):
         else:
             action = Action.create_rename_action(filepath, new_path)
 
+        # A deleted source cannot stand in for its target later in the walk.
+        if action.action_type is not ActionType.delete:
+            self._keepers[file_hash] = (new_name, len(self.actions))
         self.actions.append(action)
 
-        if self.config.verbose:
-            print('Adding action: {}'.format(action))
+    def _duplicate_action(self, filepath, file_hash):
+        """Prefer an existing correct name over a pending rename in another directory."""
+        new_name, index = self._keepers[file_hash]
+        kept = self.actions[index]
+        if os.path.samefile(filepath, kept.source):
+            return Action.create_ignore_action(filepath, reason='Same file')
+
+        reason = 'Duplicate hash: {}'.format(file_hash)
+        if (os.path.basename(filepath) == new_name and
+                os.path.basename(kept.source) != new_name):
+            # Preserve an earlier ignore (e.g. a conflicting target).
+            if kept.action_type is ActionType.rename:
+                self.actions[index] = Action.create_delete_action(kept.source, reason=reason)
+            self._keepers[file_hash] = (new_name, len(self.actions))
+            return Action.create_ignore_action(filepath, reason='Already named correctly')
+
+        return Action.create_delete_action(filepath, reason=reason)
 
     def _perform_rename_(self, action):
         """ Perform the rename operation in the provided Action """
