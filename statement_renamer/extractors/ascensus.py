@@ -10,6 +10,7 @@ class AscensusExtractorException(ExtractorException):
 
 class AscensusDateExtractor(DateExtractor):
 
+    NAME = 'Ascensus Quarterly'
     DATE_FORMAT = '%m/%d/%y'
     FILE_FORMAT = '{0}-Q{1}-AcensusQuarterly.pdf'
 

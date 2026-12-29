@@ -4,6 +4,7 @@ from tqdm import tqdm
 from statement_renamer.extractors.extractor import ExtractorException
 from statement_renamer.extractors.factory import ExtractorFactory
 from statement_renamer.formatters.date_formatter import DateFormatter
+from statement_renamer.formatters.filename_formatter import build_filename
 from statement_renamer.readers.md5_reader import Md5Reader
 from statement_renamer.readers.pdf_reader import PdfReader
 from statement_renamer.readers.reader_exception import ReaderException
@@ -31,17 +32,19 @@ class Task(object):
             args = parser.parse_args()
             return Task.Config(
                 location=args.location, quiet=args.quiet, verbose=args.verbose,
-                simulate=args.simulate, hash_only=args.hash_only, extract_only=args.extract_only)
+                simulate=args.simulate, hash_only=args.hash_only, extract_only=args.extract_only,
+                file_format=args.file_format)
 
         def __init__(self, location,
                      quiet=False, verbose=False, simulate=False,
-                     hash_only=False, extract_only=False):
+                     hash_only=False, extract_only=False, file_format=None):
             self.location = location
             self.quiet = quiet
             self.verbose = verbose
             self.simulate = simulate
             self.hash_only = hash_only
             self.extract_only = extract_only
+            self.file_format = file_format
 
     def __init__(self, parser, logger=None):
         self.config = Task.Config.from_parser(parser)
@@ -148,7 +151,7 @@ class Task(object):
         data.set_source(filepath)
         data.set_hash(file_hash)
 
-        new_name = extractor.rename(data)
+        new_name = build_filename(extractor, data, self.config.file_format)
         old_name = filepath.split('/')[-1]
         new_path = filepath[0:filepath.rfind('/') + 1] + new_name
 

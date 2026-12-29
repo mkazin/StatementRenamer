@@ -11,6 +11,7 @@ class SocialSecurityExtractorException(ExtractorException):
 class SocialSecurityDateExtractor(DateExtractor):
 
     EXCEPTION = SocialSecurityExtractorException
+    NAME = 'Yearly Statement'
     SEARCH_TEXT = 'Your estimated taxable earnings per year after '
     FILE_FORMAT = '{} Yearly Statement.pdf'
 

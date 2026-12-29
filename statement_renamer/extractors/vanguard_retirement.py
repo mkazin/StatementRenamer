@@ -18,6 +18,7 @@ class VanguardRetirementExtractorException(ExtractorException):
 class VanguardRetirementDateExtractor(DateExtractor):
 
     EXCEPTION = VanguardRetirementExtractorException
+    NAME = 'Vanguard Retirement Statement'
     DATE_FORMAT = '%m/%d/%Y'
     SEARCH_TEXT = 'ACCOUNT SUMMARY: '
     END_TEXT = 'AMAZON.COM 401(K) PLAN'

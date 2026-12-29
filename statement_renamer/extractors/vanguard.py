@@ -11,6 +11,7 @@ class VanguardExtractorException(ExtractorException):
 class VanguardDateExtractor(DateExtractor):
 
     EXCEPTION = VanguardExtractorException
+    NAME = 'Vanguard Quarterly Statement'
     DATE_FORMAT = '%m/%d/%Y'
     SEARCH_TEXT = 'Beginning balance on '
     END_TEXT = 'Ending balance on '

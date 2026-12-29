@@ -41,6 +41,35 @@ optional arguments:
   -S, --simulate      Simulation mode. Outputs actions that would be taken
   -v, --verbose       Verbose mode. Outputs detailed information
   -q, --quiet         Quiet mode. Produces no console output
+  -F FORMAT, --file-format FORMAT
+                        Custom output filename template (e.g. "{end_date:%Y-%m-%d} {name}")
+```
+
+### Customizing output filenames:
+
+By default each extractor chooses its own filename. Use `-F` / `--file-format` to
+override it with a template:
+
+```console
+(env) mkazin@VirtualBox:~/Work/StatementRenamer$ python statement_renamer -S -F "{end_date:%Y-%m-%d} {name}" Input/
+```
+
+The template uses Python's `format` syntax and these fields:
+
+* `name` - statement name, e.g. `Vanguard Quarterly Statement`
+* `start_date`, `end_date` - statement period as dates; standard date format codes
+  work as format specs, e.g. `{end_date:%Y-%m-%d}` or `{start_date:%m/%d/%Y}`
+* `year`, `month`, `day` - end date parts
+* `quarter` - quarter of the end date (1-4)
+
+`".pdf"` is appended when the rendered name does not already end with it.
+
+Examples:
+
+```text
+"{year}-Q{quarter} {name}"        -> 2017-Q4 Vanguard Quarterly Statement.pdf
+"{end_date:%Y-%m-%d} {name}"      -> 2017-12-31 Vanguard Quarterly Statement.pdf
+"{start_date:%m/%d/%Y} - {end_date:%m/%d/%Y} {name}" -> 11/01/2017 - 12/01/2017 Chase Slate Statement.pdf
 ```
 
 ### Running in Simulation mode:

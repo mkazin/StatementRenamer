@@ -11,6 +11,7 @@ class AWSExtractorException(ExtractorException):
 class AWSDateExtractor(DateExtractor):
 
     EXCEPTION = AWSExtractorException
+    NAME = 'AWS Invoice'
     MATCH_TEXT = 'All AWS Services are sold by Amazon Web Services, Inc.'
     PRE_DATE_TEXT = 'This invoice is for the billing period '
     POST_DATE_TEXT = 'Greetings from Amazon Web Services'

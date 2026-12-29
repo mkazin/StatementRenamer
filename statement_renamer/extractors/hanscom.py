@@ -11,6 +11,7 @@ class HanscomExtractorException(ExtractorException):
 class HanscomDateExtractor(DateExtractor):
 
     EXCEPTION = HanscomExtractorException
+    NAME = 'Hanscom'
     DATE_FORMAT = '%m-%d-%y'
     SEARCH_TEXT = 'ACCT#  1'
     END_TEXT = 'PREVIOUS BALANCE'

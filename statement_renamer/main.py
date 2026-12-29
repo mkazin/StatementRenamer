@@ -42,6 +42,15 @@ def main():
                         action='store_true',
                         help=('Quiet mode. Produces no console output'),
                         required=False)
+    parser.add_argument('-F', '--file-format',
+                        dest='file_format',
+                        action='store',
+                        metavar='FORMAT',
+                        help=('Custom output filename template, e.g. '
+                              '"{end_date:%%Y-%%m-%%d} {name}". Available fields: '
+                              'name, year, month, day, quarter, start_date, end_date. '
+                              '.pdf is appended if omitted'),
+                        required=False)
 
     parser.add_argument('location',
                         # dest='target',
