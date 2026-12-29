@@ -21,6 +21,8 @@ class DateExtractor(metaclass=abc.ABCMeta):
     on your class, which will be used within the default rename() implementation, which takes two
     parameters: first the year and then the month.
     Alternatively, you should override rename().
+    Set NAME to a human-readable statement name; it is available as {name} in the filename
+    templates users can pass on the command line with --file-format.
 
     To output quarter rather than month (e.g. "2020-Q3 - Quarterly Statement.pdf"), you use
     _rename_using_quarter_() to have the integer corresponding to the quarter passed as the second
@@ -49,6 +51,7 @@ class DateExtractor(metaclass=abc.ABCMeta):
     SPLIT_TEXT = None
     DATE_FORMAT = None
     FILE_FORMAT = None
+    NAME = None
 
     @staticmethod
     @abc.abstractmethod

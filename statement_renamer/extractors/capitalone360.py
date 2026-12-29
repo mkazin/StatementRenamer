@@ -11,6 +11,7 @@ class CapitalOne360ExtractorException(ExtractorException):
 class CapitalOne360DateExtractor(DateExtractor):
 
     EXCEPTION = CapitalOne360ExtractorException
+    NAME = 'CapitalOne360'
     DATE_FORMAT = '%m/%d/%Y'
     SEARCH_TEXT = "Opening Balance"
     END_TEXT = 'Closing Balance'

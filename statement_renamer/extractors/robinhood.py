@@ -12,6 +12,7 @@ class RobinhoodExtractorException(ExtractorException):
 class RobinhoodDateExtractor(DateExtractor):
 
     EXCEPTION = RobinhoodExtractorException
+    NAME = 'Robinhood Statement'
     MATCH_TEXT = 'Robinhood85 Willow Rd, Menlo Park, CA 94025support@robinhood.com'
     PRE_DATE_TEXT = 'support@robinhood.com'
     POST_DATE_TEXT = ' to '

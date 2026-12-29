@@ -11,6 +11,7 @@ class FidelityCreditCardExtractorException(ExtractorException):
 class FidelityCreditCardDateExtractor(DateExtractor):
     """ Extractor implementation """
     EXCEPTION = FidelityCreditCardExtractorException
+    NAME = 'Fidelity CC Statement'
     MATCH_TEXT = 'fidelityrewards.com/login'
     PRE_DATE_TEXT = 'Open Date:'
     POST_DATE_TEXT = 'Account:'

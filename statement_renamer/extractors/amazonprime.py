@@ -10,6 +10,7 @@ class AmazonPrimeExtractorException(ExtractorException):
 class AmazonPrimeDateExtractor(DateExtractor):
 
     EXCEPTION = AmazonPrimeExtractorException
+    NAME = 'AmazonPrime Statement'
     MATCH_TEXT = 'www.chase.com/amazon'
     PRE_DATE_TEXT = 'Opening/Closing Date'
     POST_DATE_TEXT = 'Credit Access Line'

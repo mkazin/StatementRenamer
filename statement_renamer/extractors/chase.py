@@ -10,6 +10,7 @@ class ChaseExtractorException(ExtractorException):
 class ChaseDateExtractor(DateExtractor):
 
     EXCEPTION = ChaseExtractorException
+    NAME = 'Chase Slate Statement'
     MATCH_TEXT = 'www.chase.com/creditcards'
     PRE_DATE_TEXT = 'Opening/Closing Date'
     POST_DATE_TEXT = 'Credit Limit'

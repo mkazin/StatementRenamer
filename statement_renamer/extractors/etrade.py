@@ -10,6 +10,7 @@ class ETradeExtractorException(ExtractorException):
 class ETradeDateExtractor(DateExtractor):
 
     EXCEPTION = ETradeExtractorException
+    NAME = 'E-Trade Statement'
     MATCH_TEXT = 'visitwww.etrade.com,orcallusat1-800-387-2331'
     PRE_DATE_TEXT = 'Statement Period :  '
     POST_DATE_TEXT = 'Account Type'

@@ -13,6 +13,7 @@ class RcnExtractorException(ExtractorException):
 class RcnDateExtractor(DateExtractor):
 
     EXCEPTION = RcnExtractorException
+    NAME = 'RCN'
     DATE_FORMAT = '%m/%d/%Y'
     # SEARCH_RE = r'(\d{2}/\d{2}/\d{4})'
     SEARCH_EXPRESSIONS = [
